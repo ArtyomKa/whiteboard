@@ -7,10 +7,20 @@ export function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const load = async () => {
+    try {
+      const data = await fetchBoards();
+      setBoards(data);
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
   useEffect(() => {
-    fetchBoards()
-      .then(setBoards)
-      .catch((e) => setError(e.message));
+    load();
+    const interval = setInterval(load, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleCreate = async () => {

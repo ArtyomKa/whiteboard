@@ -91,3 +91,18 @@ export async function deleteEdge(boardId: string, edgeId: string): Promise<void>
   });
   if (!res.ok && res.status !== 404) throw new Error(`Failed to delete edge: ${res.statusText}`);
 }
+
+export async function saveBoard(id: string, name: string): Promise<BoardDetail> {
+  const res = await fetch(`${API_BASE}/boards/${id}/save`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`Failed to save board: ${res.statusText}`);
+  return res.json();
+}
+
+export async function deleteBoard(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/boards/${id}`, { method: "DELETE" });
+  if (!res.ok && res.status !== 404) throw new Error(`Failed to delete board: ${res.statusText}`);
+}

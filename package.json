@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch api/src/index.ts",
+    "dev": "concurrently -n api,web -c blue,green \"tsx watch api/src/index.ts\" \"npm run dev --prefix web\"",
+    "dev:api": "tsx watch api/src/index.ts",
+    "dev:web": "npm run dev --prefix web",
+    "start": "tsx server.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -22,6 +25,7 @@
     "@types/node": "^22.15.0",
     "@types/supertest": "^6.0.3",
     "@types/uuid": "^10.0.0",
+    "concurrently": "^10.0.3",
     "supertest": "^7.1.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",

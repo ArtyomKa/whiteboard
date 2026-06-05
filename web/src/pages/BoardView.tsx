@@ -12,6 +12,8 @@ import {
   deleteNode,
   deleteEdge,
   updateEdgeLabel,
+  saveBoard,
+  deleteBoard,
 } from "../api";
 import { graphToElements } from "../graphToElements";
 import {
@@ -23,6 +25,7 @@ import {
   detectNewArrowElements,
 } from "../canvasSync";
 import type { BoardDetail } from "../types";
+import { useNavigate } from "react-router-dom";
 
 const POLL_INTERVAL = 2000;
 const POSITION_DEBOUNCE_MS = 300;
@@ -46,6 +49,9 @@ export function BoardView() {
 
   const [edgeMode, setEdgeMode] = useState<EdgeMode>("idle");
   const [sourceNodeId, setSourceNodeId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [editName, setEditName] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!id) return;
@@ -309,6 +315,32 @@ export function BoardView() {
     }
   };
 
+  const handleSave = async () => {
+    if (!id) return;
+    const name = editName ?? board?.name ?? "";
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      const data = await saveBoard(id, name.trim());
+      setBoard(data);
+      setEditName(null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDiscard = async () => {
+    if (!id) return;
+    try {
+      await deleteBoard(id);
+      navigate("/");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && edgeMode !== "idle") {
@@ -345,7 +377,28 @@ export function BoardView() {
         }}
       >
         <Link to="/">Boards</Link>
-        <span style={{ fontWeight: 600 }}>{board?.name || "Untitled"}</span>
+        {editName !== null ? (
+          <>
+            <input
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") setEditName(null); }}
+              autoFocus
+              style={{ padding: "2px 6px", fontSize: 14 }}
+            />
+            <button onClick={handleSave} disabled={saving} style={{ padding: "4px 10px" }}>
+              {saving ? "..." : "Save"}
+            </button>
+            <button onClick={() => setEditName(null)} style={{ padding: "4px 10px" }}>Cancel</button>
+          </>
+        ) : (
+          <>
+            <span style={{ fontWeight: 600 }}>{board?.name || "Untitled"}</span>
+            <button onClick={() => setEditName(board?.name ?? "")} style={{ padding: "4px 10px" }}>
+              Rename
+            </button>
+          </>
+        )}
         <button onClick={() => handleAddNode("rectangle")}>+ Rect</button>
         <button onClick={() => handleAddNode("diamond")}>+ Diamond</button>
         <button onClick={() => handleAddNode("ellipse")}>+ Ellipse</button>
@@ -365,6 +418,9 @@ export function BoardView() {
         )}
         <button onClick={handleLayout} style={{ marginLeft: "auto", padding: "4px 12px" }}>
           Auto Layout
+        </button>
+        <button onClick={handleDiscard} style={{ padding: "4px 12px", color: "#c00" }}>
+          Discard
         </button>
       </div>
       <div style={{ flex: 1 }}>
