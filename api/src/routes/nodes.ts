@@ -8,7 +8,7 @@ export function createNodesRouter(db: Db) {
   const router = Router({ mergeParams: true });
 
   router.post("/", (req: Request<PathParams>, res: Response) => {
-    const { label, type } = req.body;
+    const { id, label, type } = req.body;
     const boardId = req.params.boardId;
 
     const board = db.prepare("SELECT id FROM boards WHERE id = ?").get(boardId);
@@ -28,12 +28,12 @@ export function createNodesRouter(db: Db) {
       return;
     }
 
-    const id = randomUUID();
+    const nodeId = id || randomUUID();
     db.prepare(
       "INSERT INTO nodes (id, board_id, label, type) VALUES (?, ?, ?, ?)"
-    ).run(id, boardId, label, type);
+    ).run(nodeId, boardId, label, type);
 
-    const node = db.prepare("SELECT * FROM nodes WHERE id = ?").get(id) as Record<string, unknown>;
+    const node = db.prepare("SELECT * FROM nodes WHERE id = ?").get(nodeId) as Record<string, unknown>;
     res.status(201).json({
       ...node,
       position_x: node.position_x ?? null,
