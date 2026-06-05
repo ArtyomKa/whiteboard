@@ -19,3 +19,13 @@ export function createApp(dbOverride?: ReturnType<typeof createDb>) {
 }
 
 export { createDb };
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const db = createDb(true);
+  const app = createApp(db);
+  const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+  const HOST = process.env.HOST ?? "0.0.0.0";
+  app.listen(PORT, HOST, () => {
+    console.log(`Whiteboard API running on http://${HOST}:${PORT}`);
+  });
+}

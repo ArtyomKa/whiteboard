@@ -1,8 +1,11 @@
 {
   "name": "whiteboard",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "bin": {
+    "whiteboard-mcp": "./bin/whiteboard-mcp.sh",
+    "whiteboard-api": "./bin/whiteboard-api.sh"
+  },
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"tsx watch api/src/index.ts\" \"npm run dev --prefix web\"",
     "dev:api": "tsx watch api/src/index.ts",

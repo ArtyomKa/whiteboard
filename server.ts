@@ -6,12 +6,14 @@ const db = createDb(false);
 const app = createApp(db);
 
 app.use(express.static(path.join(import.meta.dirname, "web/dist")));
-app.get("*", (_req, res) => {
+app.get("{*path}", (_req, res) => {
   res.sendFile(path.join(import.meta.dirname, "web/dist/index.html"));
 });
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 
-app.listen(PORT, () => {
-  console.log(`Whiteboard server running on http://localhost:${PORT}`);
+const HOST = process.env.HOST ?? "0.0.0.0";
+
+app.listen(PORT, HOST, () => {
+  console.log(`Whiteboard server running on http://${HOST}:${PORT}`);
 });

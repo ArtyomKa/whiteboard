@@ -22,9 +22,13 @@ export function detectDeletedNodeElements(
   previousElements: readonly ExcalidrawElement[],
   currentElements: readonly ExcalidrawElement[],
 ): ExcalidrawElement[] {
-  const currentIds = new Set(currentElements.map((e) => e.id));
+  const currentById = new Map(currentElements.map((e) => [e.id, e]));
   return previousElements.filter(
-    (e) => !currentIds.has(e.id) && e.id.startsWith("node-"),
+    (e) => {
+      if (!e.id.startsWith("node-")) return false;
+      const current = currentById.get(e.id);
+      return !current || (current as any).isDeleted;
+    },
   );
 }
 
@@ -32,9 +36,13 @@ export function detectDeletedEdgeElements(
   previousElements: readonly ExcalidrawElement[],
   currentElements: readonly ExcalidrawElement[],
 ): ExcalidrawElement[] {
-  const currentIds = new Set(currentElements.map((e) => e.id));
+  const currentById = new Map(currentElements.map((e) => [e.id, e]));
   return previousElements.filter(
-    (e) => !currentIds.has(e.id) && e.id.startsWith("edge-") && !e.id.startsWith("edge-label-") && e.type === "arrow",
+    (e) => {
+      if (!e.id.startsWith("edge-") || e.id.startsWith("edge-label-") || e.type !== "arrow") return false;
+      const current = currentById.get(e.id);
+      return !current || (current as any).isDeleted;
+    },
   );
 }
 

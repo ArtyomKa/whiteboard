@@ -1,6 +1,18 @@
 import type { BoardDetail } from "./types";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw";
 
+const FONT_SIZE = 20;
+const LINE_HEIGHT = 1.25;
+
+function estimateTextSize(text: string): { width: number; height: number } {
+  const lines = text.split("\n");
+  const maxWidth = Math.max(...lines.map((line) => line.length * FONT_SIZE * 0.55));
+  return {
+    width: Math.max(maxWidth, 20),
+    height: FONT_SIZE * LINE_HEIGHT * lines.length,
+  };
+}
+
 const NODE_DIMENSIONS: Record<string, { width: number; height: number }> = {
   rectangle: { width: 160, height: 60 },
   diamond: { width: 120, height: 80 },
@@ -80,23 +92,28 @@ export function graphToElements(board: BoardDetail): ExcalidrawElement[] {
       ...makeElementBase(`node-${node.id}`),
     } as ExcalidrawElement);
 
+    const labelSize = estimateTextSize(node.label);
+    const textPadding = 10;
+    const labelWidth = Math.min(labelSize.width, dims.width - textPadding * 2);
+    const labelHeight = labelSize.height;
+
     elements.push({
       id: `label-${node.id}`,
       type: "text",
-      x: x + dims.width / 2,
-      y: y + dims.height / 2,
-      width: 0,
-      height: 0,
+      x: x + (dims.width - labelWidth) / 2,
+      y: y + (dims.height - labelHeight) / 2,
+      width: labelWidth,
+      height: labelHeight,
       roundness: null,
       text: node.label,
-      fontSize: 20,
+      fontSize: FONT_SIZE,
       fontFamily: 1 as number & { _brand: "fontString" },
       textAlign: "center",
       verticalAlign: "middle",
       containerId: `node-${node.id}`,
       originalText: node.label,
       autoResize: true,
-      lineHeight: 1.25 as number & { _brand: "unitlessLineHeight" },
+      lineHeight: LINE_HEIGHT as number & { _brand: "unitlessLineHeight" },
       boundElements: null,
       ...makeElementBase(`label-${node.id}`),
     } as ExcalidrawElement);
@@ -159,24 +176,25 @@ export function graphToElements(board: BoardDetail): ExcalidrawElement[] {
     if (edge.label) {
       const midX = (startX + endX) / 2;
       const midY = (startY + endY) / 2;
+      const edgeLabelSize = estimateTextSize(edge.label);
 
       elements.push({
         id: `edge-label-${edge.id}`,
         type: "text",
-        x: midX,
-        y: midY,
-        width: 0,
-        height: 0,
+        x: midX - edgeLabelSize.width / 2,
+        y: midY - edgeLabelSize.height / 2,
+        width: edgeLabelSize.width,
+        height: edgeLabelSize.height,
         roundness: null,
         text: edge.label,
-        fontSize: 20,
+        fontSize: FONT_SIZE,
         fontFamily: 1 as number & { _brand: "fontString" },
         textAlign: "center",
         verticalAlign: "middle",
         containerId: `edge-${edge.id}`,
         originalText: edge.label,
         autoResize: true,
-        lineHeight: 1.25 as number & { _brand: "unitlessLineHeight" },
+        lineHeight: LINE_HEIGHT as number & { _brand: "unitlessLineHeight" },
         boundElements: null,
         ...makeElementBase(`edge-label-${edge.id}`),
       } as ExcalidrawElement);
@@ -214,23 +232,24 @@ export function graphToElements(board: BoardDetail): ExcalidrawElement[] {
       backgroundColor: "transparent",
     } as ExcalidrawElement);
 
+    const groupLabelSize = estimateTextSize(group.name);
     elements.push({
       id: `group-label-${group.id}`,
       type: "text",
       x: gx + GROUP_PADDING,
       y: gy + GROUP_PADDING / 2,
-      width: 0,
-      height: 0,
+      width: groupLabelSize.width,
+      height: groupLabelSize.height,
       roundness: null,
       text: group.name,
-      fontSize: 20,
+      fontSize: FONT_SIZE,
       fontFamily: 1 as number & { _brand: "fontString" },
       textAlign: "left",
       verticalAlign: "top",
       containerId: null,
       originalText: group.name,
       autoResize: true,
-      lineHeight: 1.25 as number & { _brand: "unitlessLineHeight" },
+      lineHeight: LINE_HEIGHT as number & { _brand: "unitlessLineHeight" },
       boundElements: null,
       ...makeElementBase(`group-label-${group.id}`),
     } as ExcalidrawElement);

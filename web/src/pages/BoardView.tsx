@@ -109,14 +109,16 @@ export function BoardView() {
 
   const handleChange = useCallback(
     (elements: readonly ExcalidrawElement[], appState: Record<string, unknown>) => {
+      const activeElements = elements.filter((e) => !(e as any).isDeleted);
+
       if (isReconcilingRef.current) {
-        prevElementsRef.current = elements;
+        prevElementsRef.current = activeElements;
         isReconcilingRef.current = false;
         return;
       }
 
       if (!initializedRef.current) {
-        prevElementsRef.current = elements;
+        prevElementsRef.current = activeElements;
         initializedRef.current = true;
         return;
       }
@@ -125,12 +127,12 @@ export function BoardView() {
 
       const prev = prevElementsRef.current;
 
-      const newNodes = detectNewNodeElements(prev, elements);
-      const deletedNodes = detectDeletedNodeElements(prev, elements);
-      const deletedEdges = detectDeletedEdgeElements(prev, elements);
-      const movedNodes = detectMovedNodeElements(prev, elements);
-      const editedTexts = detectEditedTextElements(prev, elements);
-      const newArrows = detectNewArrowElements(prev, elements);
+      const newNodes = detectNewNodeElements(prev, activeElements);
+      const deletedNodes = detectDeletedNodeElements(prev, activeElements);
+      const deletedEdges = detectDeletedEdgeElements(prev, activeElements);
+      const movedNodes = detectMovedNodeElements(prev, activeElements);
+      const editedTexts = detectEditedTextElements(prev, activeElements);
+      const newArrows = detectNewArrowElements(prev, activeElements);
 
       for (const el of newNodes) {
         const type = el.type as "rectangle" | "diamond" | "ellipse";
@@ -247,7 +249,7 @@ export function BoardView() {
         }
       }
 
-      prevElementsRef.current = elements;
+      prevElementsRef.current = activeElements;
     },
     [id, edgeMode, sourceNodeId],
   );
@@ -399,9 +401,6 @@ export function BoardView() {
             </button>
           </>
         )}
-        <button onClick={() => handleAddNode("rectangle")}>+ Rect</button>
-        <button onClick={() => handleAddNode("diamond")}>+ Diamond</button>
-        <button onClick={() => handleAddNode("ellipse")}>+ Ellipse</button>
         {edgeMode === "idle" ? (
           <button onClick={handleStartEdge}>+ Edge</button>
         ) : (
@@ -423,7 +422,7 @@ export function BoardView() {
           Discard
         </button>
       </div>
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: 1, width: "100%", height: "100%", position: "relative" }}>
         <Excalidraw
           excalidrawAPI={(api) => {
             apiRef.current = api;
@@ -457,6 +456,7 @@ export function BoardView() {
             },
           }}
           validateEmbeddable={false}
+          style={{ width: "100%", height: "100%" }}
         />
       </div>
     </div>
